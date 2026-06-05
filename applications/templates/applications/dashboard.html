@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · JobTrail{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Welcome back, {{ user.username }}</h1>
+    <p class="page-sub">Here's where your job hunt stands today.</p>
+  </div>
+  <a href="{% url 'application_add' %}" class="btn btn-primary">+ Add Application</a>
+</div>
+
+<section class="stat-grid">
+  <div class="stat-card accent">
+    <span class="stat-label">Total</span>
+    <span class="stat-num">{{ total }}</span>
+    <span class="stat-foot">applications tracked</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Active</span>
+    <span class="stat-num">{{ active_count }}</span>
+    <span class="stat-foot">in the pipeline</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Interviews</span>
+    <span class="stat-num">{{ interview_count }}</span>
+    <span class="stat-foot">in progress</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Offers</span>
+    <span class="stat-num">{{ offer_count }}</span>
+    <span class="stat-foot">landed 🎉</span>
+  </div>
+</section>
+
+<div class="dash-cols">
+  <section class="panel">
+    <h2 class="panel-title">Pipeline</h2>
+    {% if total %}
+      <div class="chart-wrap"><canvas id="pipelineChart"></canvas></div>
+      <ul class="legend">
+        {% for s in status_counts %}
+        <li><span class="dot status-{{ s.key|lower }}"></span>{{ s.label }} <b>{{ s.count }}</b></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty">
+        <p>No applications yet.</p>
+        <a href="{% url 'application_add' %}" class="btn btn-primary">Add your first one</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">Upcoming deadlines</h2>
+    {% if upcoming %}
+      <ul class="deadline-list">
+        {% for app in upcoming %}
+        <li>
+          <a href="{{ app.get_absolute_url }}">
+            <span class="d-role">{{ app.role }}</span>
+            <span class="d-company">{{ app.company }}</span>
+          </a>
+          <span class="pill {% if app.deadline_status == 'overdue' %}pill-overdue{% else %}pill-soon{% endif %}">
+            {% if app.deadline_status == 'overdue' %}Overdue · {% endif %}{{ app.deadline|date:"M j" }}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty small"><p>Nothing due in the next 7 days. Nice and calm.</p></div>
+    {% endif %}
+
+    <h2 class="panel-title" style="margin-top:1.6rem">Recent activity</h2>
+    {% if recent %}
+      <ul class="recent-list">
+        {% for app in recent %}
+        <li>
+          <a href="{{ app.get_absolute_url }}">{{ app.role }} <span class="muted">· {{ app.company }}</span></a>
+          <span class="badge status-{{ app.status|lower }}">{{ app.get_status_display }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty small"><p>No activity yet.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if total %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const ctx = document.getElementById('pipelineChart');
+  const styles = getComputedStyle(document.documentElement);
+  const colorFor = (k) => styles.getPropertyValue('--c-' + k).trim() || '#888';
+  const keys = ['wishlist','applied','interview','offer','rejected'];
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: {{ chart_labels|safe }},
+      datasets: [{
+        data: {{ chart_values|safe }},
+        backgroundColor: keys.map(colorFor),
+        borderWidth: 0,
+        hoverOffset: 6,
+      }]
+    },
+    options: {
+      cutout: '64%',
+      plugins: { legend: { display: false } },
+      responsive: true,
+      maintainAspectRatio: false,
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

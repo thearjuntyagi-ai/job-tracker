@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Applications · JobTrail{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Applications</h1>
+    <p class="page-sub">{{ paginator.count }} total</p>
+  </div>
+  <a href="{% url 'application_add' %}" class="btn btn-primary">+ Add Application</a>
+</div>
+
+<form method="get" class="filterbar">
+  <input type="text" name="q" value="{{ search }}" placeholder="Search company or role…" class="field-input">
+  <select name="status" class="field-input">
+    <option value="">All statuses</option>
+    {% for key, label in status_choices %}
+      <option value="{{ key }}" {% if key == current_status %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn">Filter</button>
+  {% if search or current_status %}<a href="{% url 'application_list' %}" class="link-btn">Clear</a>{% endif %}
+</form>
+
+{% if applications %}
+<div class="table-wrap">
+<table class="data-table">
+  <thead>
+    <tr><th>Role</th><th>Company</th><th>Type</th><th>Status</th><th>Applied</th><th>Deadline</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for app in applications %}
+    <tr>
+      <td><a href="{{ app.get_absolute_url }}" class="row-link">{{ app.role }}</a></td>
+      <td>{{ app.company }}</td>
+      <td class="muted">{{ app.get_job_type_display }}</td>
+      <td><span class="badge status-{{ app.status|lower }}">{{ app.get_status_display }}</span></td>
+      <td class="muted">{{ app.date_applied|date:"M j, Y" }}</td>
+      <td>
+        {% if app.deadline %}
+          <span class="pill {% if app.deadline_status == 'overdue' %}pill-overdue{% elif app.deadline_status == 'soon' %}pill-soon{% endif %}">{{ app.deadline|date:"M j" }}</span>
+        {% else %}<span class="muted">—</span>{% endif %}
+      </td>
+      <td class="row-actions">
+        <a href="{% url 'application_edit' app.pk %}">Edit</a>
+        <a href="{% url 'application_delete' app.pk %}" class="danger">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if is_paginated %}
+<div class="pagination">
+  {% if page_obj.has_previous %}<a href="?q={{ search }}&status={{ current_status }}&page={{ page_obj.previous_page_number }}">‹ Prev</a>{% endif %}
+  <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?q={{ search }}&status={{ current_status }}&page={{ page_obj.next_page_number }}">Next ›</a>{% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty">
+  <p>No applications match your filters.</p>
+  <a href="{% url 'application_add' %}" class="btn btn-primary">Add an application</a>
+</div>
+{% endif %}
+{% endblock %}

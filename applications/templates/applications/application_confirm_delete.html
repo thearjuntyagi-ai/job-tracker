@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete · JobTrail{% endblock %}
+{% block content %}
+<div class="card confirm">
+  <h1 class="page-title">Delete this application?</h1>
+  <p>You're about to delete <b>{{ application.role }} @ {{ application.company }}</b>. This can't be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button type="submit" class="btn danger-btn">Yes, delete</button>
+      <a href="{{ application.get_absolute_url }}" class="link-btn">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

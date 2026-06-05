@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ application.role }} · JobTrail{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{ application.role }}</h1>
+    <p class="page-sub">{{ application.company }}</p>
+  </div>
+  <span class="badge lg status-{{ application.status|lower }}">{{ application.get_status_display }}</span>
+</div>
+
+<div class="card detail">
+  <dl class="detail-grid">
+    <div><dt>Type</dt><dd>{{ application.get_job_type_display }}</dd></div>
+    <div><dt>Location</dt><dd>{{ application.location|default:"—" }}</dd></div>
+    <div><dt>Salary</dt><dd>{{ application.salary|default:"—" }}</dd></div>
+    <div><dt>Date applied</dt><dd>{{ application.date_applied|date:"M j, Y" }}</dd></div>
+    <div><dt>Deadline</dt><dd>{% if application.deadline %}{{ application.deadline|date:"M j, Y" }}{% else %}—{% endif %}</dd></div>
+    <div><dt>Posting</dt><dd>{% if application.link %}<a href="{{ application.link }}" target="_blank" rel="noopener">View job ↗</a>{% else %}—{% endif %}</dd></div>
+  </dl>
+  {% if application.notes %}
+  <div class="notes"><dt>Notes</dt><p>{{ application.notes|linebreaksbr }}</p></div>
+  {% endif %}
+  <div class="form-actions">
+    <a href="{% url 'application_edit' application.pk %}" class="btn btn-primary">Edit</a>
+    <a href="{% url 'application_delete' application.pk %}" class="btn danger-btn">Delete</a>
+    <a href="{% url 'application_list' %}" class="link-btn">Back to list</a>
+  </div>
+</div>
+{% endblock %}

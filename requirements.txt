@@ -1,0 +1,6 @@
+Django>=5.0,<6.0
+whitenoise>=6.6
+# For MySQL (optional) — uncomment if you switch the DB in settings.py
+# mysqlclient>=2.2
+# For production serving (optional)
+# gunicorn>=22.0
